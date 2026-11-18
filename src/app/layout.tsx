@@ -1,25 +1,17 @@
-import type { Metadata } from 'next';
-import '../styles/globals.css';
+import type { Metadata } from "next";
+import "./globals.css";
+import AppShell from "@/components/AppShell";
 
 export const metadata: Metadata = {
-  title: 'Traktivo Admin',
-  description: 'Interface de gestion Traktivo',
+  title: "Traktivo | Administration",
+  description: "Console d’administration Traktivo pour la location de machines agricoles.",
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="fr">
       <body>
-        <header style={{ backgroundColor: 'var(--primary-green)', color: 'var(--bg-white)', padding: '1rem 2rem' }}>
-          <h1 style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>TRAKTIVO ADMIN</h1>
-        </header>
-        <main style={{ padding: '2rem' }}>
-          {children}
-        </main>
+        <AppShell>{children}</AppShell>
       </body>
     </html>
   );

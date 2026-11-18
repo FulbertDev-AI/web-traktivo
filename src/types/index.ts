@@ -1,0 +1,103 @@
+export type UserRole = "ADMIN" | "OWNER" | "FARMER" | "AGRICULTEUR" | "PROPRIETAIRE";
+export type UserStatus = "ACTIVE" | "SUSPENDED";
+export type MachineStatus = "PUBLISHED" | "SUSPENDED" | "PENDING";
+export type PaymentMode = "CASH" | "MOBILE_MONEY";
+
+export interface User {
+  _id: string;
+  id?: string;
+  firstName?: string;
+  lastName?: string;
+  name?: string;
+  email: string;
+  phone?: string;
+  role: UserRole;
+  status?: UserStatus;
+  isVerified?: boolean;
+  createdAt?: string;
+}
+
+export interface Machine {
+  _id: string;
+  id?: string;
+  name: string;
+  type?: string;
+  description?: string;
+  status: MachineStatus;
+  owner?: Pick<User, "_id" | "firstName" | "lastName" | "name">;
+  ownerName?: string;
+  location?: string;
+  dailyRate?: number;
+  photos?: string[];
+  createdAt?: string;
+}
+
+export interface Request {
+  _id: string;
+  id?: string;
+  title?: string;
+  description?: string;
+  machineType?: string;
+  location?: string;
+  status?: string;
+  farmer?: Pick<User, "_id" | "firstName" | "lastName" | "name">;
+  farmerName?: string;
+  quotes?: Quote[];
+  createdAt?: string;
+}
+
+export interface Quote {
+  _id: string;
+  id?: string;
+  requestId?: string;
+  machineName?: string;
+  ownerName?: string;
+  amount?: number;
+  dailyRate?: number;
+  status: string;
+  createdAt?: string;
+}
+
+export interface Order {
+  _id: string;
+  id?: string;
+  status: string;
+  paymentStatus?: string;
+  paymentMode?: PaymentMode;
+  amount?: number;
+  totalAmount?: number;
+  farmerName?: string;
+  ownerName?: string;
+  machineName?: string;
+  createdAt?: string;
+}
+
+export interface Dispute {
+  _id: string;
+  id?: string;
+  title?: string;
+  subject?: string;
+  description?: string;
+  status: string;
+  orderId?: string;
+  farmerName?: string;
+  ownerName?: string;
+  createdAt?: string;
+}
+
+export interface DashboardStats {
+  totalUsers: number;
+  activeMachines: number;
+  totalOrders: number;
+  openDisputes: number;
+}
+
+export interface AuthResponse {
+  user: User;
+  token: string;
+}
+
+export interface ApiErrorResponse {
+  message?: string;
+  error?: string;
+}
