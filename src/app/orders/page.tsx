@@ -15,7 +15,7 @@ const listKeys = ["orders", "data", "results"];
 
 export default function OrdersPage() {
   const { items, loading, errorMessage, setErrorMessage, refresh } =
-    useApiList<Order>("/api/orders/my-orders", listKeys);
+    useApiList<Order>("/api/admin/orders", listKeys);
   const [successMessage, setSuccessMessage] = useState("");
   const [actionId, setActionId] = useState("");
 
@@ -26,13 +26,15 @@ export default function OrdersPage() {
       return;
     }
     const modeLabel = mode === "CASH" ? "espèces" : "mobile money";
+    const reference = window.prompt(`Référence de transaction / reçu (paiement ${modeLabel}) :`);
+    if (!reference) return;
     if (!window.confirm(`Confirmer la déclaration d’un paiement par ${modeLabel} pour cette commande ?`)) return;
 
     setActionId(id);
     setErrorMessage("");
     setSuccessMessage("");
     try {
-      await api.post(`/api/orders/${encodeURIComponent(id)}/declare-payment`, { mode });
+      await api.post(`/api/orders/${encodeURIComponent(id)}/declare-payment`, { mode, reference });
       setSuccessMessage(`Le paiement a été déclaré (${modeLabel}). Aucun paiement en ligne n’a été effectué.`);
       await refresh();
     } catch (error: unknown) {
@@ -54,8 +56,9 @@ export default function OrdersPage() {
     { key: "date", label: "Date", render: (order) => formatDate(order.createdAt) },
     { key: "action", label: "Déclaration", render: (order) => {
       const id = getEntityId(order);
-      const isPaid = order.paymentStatus?.toUpperCase() === "PAID";
-      return isPaid ? <span className="text-xs text-neutral-400">Déjà payé</span> : (
+      const paymentStatus = order.paymentStatus?.toUpperCase();
+      const hasPayment = Boolean(paymentStatus);
+      return hasPayment ? <StatusBadge status={paymentStatus} /> : (
         <div className="flex flex-wrap gap-2">
           <button type="button" disabled={actionId === id} onClick={() => void declarePayment(order, "CASH")} className="rounded-md border border-neutral-200 px-2.5 py-2 text-xs font-medium text-neutral-700 hover:bg-neutral-50">Espèces</button>
           <button type="button" disabled={actionId === id} onClick={() => void declarePayment(order, "MOBILE_MONEY")} className="rounded-md border border-neutral-200 px-2.5 py-2 text-xs font-medium text-neutral-700 hover:bg-neutral-50">Mobile money</button>

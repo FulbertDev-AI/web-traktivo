@@ -16,7 +16,7 @@ const listKeys = ["disputes", "data", "results"];
 
 export default function DisputesPage() {
   const { items, loading, errorMessage, setErrorMessage, refresh } =
-    useApiList<Dispute>("/api/disputes", listKeys);
+    useApiList<Dispute>("/api/admin/disputes", listKeys);
   const [successMessage, setSuccessMessage] = useState("");
   const [actionId, setActionId] = useState("");
 
@@ -32,7 +32,7 @@ export default function DisputesPage() {
     setErrorMessage("");
     setSuccessMessage("");
     try {
-      await api.patch(`/api/disputes/${encodeURIComponent(id)}`, { status: "RESOLVED" });
+      await api.patch(`/api/admin/disputes/${encodeURIComponent(id)}/status`, { status: "RESOLVED" });
       setSuccessMessage("Le litige a été mis à jour.");
       await refresh();
     } catch (error: unknown) {

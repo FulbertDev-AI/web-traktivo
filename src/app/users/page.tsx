@@ -23,7 +23,7 @@ export default function UsersPage() {
   const filteredUsers = useMemo(() => items.filter((user) => {
     const query = search.trim().toLowerCase();
     const matchesSearch = !query
-      || `${getEntityName(user)} ${user.email} ${user.phone ?? ""}`.toLowerCase().includes(query);
+      || `${getEntityName(user)} ${user.email ?? ""} ${user.phone ?? ""}`.toLowerCase().includes(query);
     const matchesFilter = filter === "ALL"
       || (filter === "UNVERIFIED" ? !user.isVerified : user.status === filter);
     return matchesSearch && matchesFilter;
@@ -66,11 +66,11 @@ export default function UsersPage() {
     { key: "name", label: "Utilisateur", render: (user) => (
       <div>
         <p className="font-medium text-neutral-950">{getEntityName(user)}</p>
-        <p className="mt-0.5 text-xs text-neutral-500">{user.email}</p>
+        <p className="mt-0.5 text-xs text-neutral-500">{user.email ?? user.phone ?? "—"}</p>
       </div>
     ) },
     { key: "phone", label: "Téléphone", render: (user) => user.phone || "—" },
-    { key: "role", label: "Rôle", render: (user) => user.role },
+    { key: "role", label: "Rôle", render: (user) => (user.roles?.length ? user.roles.join(", ") : user.role ?? "—") },
     { key: "status", label: "Statut", render: (user) => <StatusBadge status={user.status} /> },
     { key: "verified", label: "Vérification", render: (user) => (
       <StatusBadge status={user.isVerified ? "VERIFIED" : "PENDING"} />

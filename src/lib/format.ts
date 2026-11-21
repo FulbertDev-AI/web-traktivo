@@ -23,10 +23,12 @@ export function getEntityId(entity: { _id: string; id?: string }): string {
 }
 
 export function getEntityName(person: {
+  fullName?: string;
   firstName?: string;
   lastName?: string;
   name?: string;
 }): string {
+  if (person.fullName) return person.fullName;
   const fullName = [person.firstName, person.lastName].filter(Boolean).join(" ");
   return fullName || person.name || "—";
 }

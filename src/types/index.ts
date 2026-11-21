@@ -2,16 +2,21 @@ export type UserRole = "ADMIN" | "OWNER" | "FARMER" | "AGRICULTEUR" | "PROPRIETA
 export type UserStatus = "ACTIVE" | "SUSPENDED";
 export type MachineStatus = "PUBLISHED" | "SUSPENDED" | "PENDING";
 export type PaymentMode = "CASH" | "MOBILE_MONEY";
+export type PaymentStatus = "DECLARED" | "VERIFIED" | "CONTESTED" | "REFUNDED";
+export type ExportType = "stats" | "users" | "machines" | "requests" | "orders" | "payments" | "disputes";
 
 export interface User {
   _id: string;
   id?: string;
+  fullName?: string;
   firstName?: string;
   lastName?: string;
   name?: string;
-  email: string;
+  email?: string;
   phone?: string;
-  role: UserRole;
+  role?: UserRole;
+  roles?: UserRole[];
+  activeRole?: UserRole;
   status?: UserStatus;
   isVerified?: boolean;
   createdAt?: string;
@@ -69,6 +74,19 @@ export interface Order {
   farmerName?: string;
   ownerName?: string;
   machineName?: string;
+  createdAt?: string;
+}
+
+export interface Payment {
+  _id: string;
+  orderReference?: string;
+  amount: number;
+  currency?: string;
+  mode: PaymentMode;
+  status: PaymentStatus;
+  reference?: string;
+  declaredByName?: string;
+  declaredAt?: string;
   createdAt?: string;
 }
 

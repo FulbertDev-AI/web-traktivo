@@ -13,7 +13,9 @@ import { getApiErrorMessage } from "@/lib/api-data";
 import type { AuthResponse, User } from "@/types";
 
 const loginSchema = z.object({
-  email: z.string().email("Saisissez une adresse e-mail valide."),
+  phone: z
+    .string()
+    .regex(/^\+228[0-9]{8}$/, "Format téléphone requis : +228XXXXXXXX"),
   password: z.string().min(1, "Le mot de passe est obligatoire."),
 });
 
@@ -30,9 +32,10 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (Cookies.get(ADMIN_TOKEN_COOKIE)) {
-      api.get<{ user?: User; data?: { user?: User } }>("/api/auth/me")
+      api.get<Partial<User> & { user?: User }>("/api/auth/me")
         .then(({ data }) => {
-          if ((data.user ?? data.data?.user)?.role === "ADMIN") router.replace("/");
+          const user = data.user ?? data;
+          if (user?.roles?.includes("ADMIN")) router.replace("/");
         })
         .catch(() => Cookies.remove(ADMIN_TOKEN_COOKIE, { path: "/" }));
     }
@@ -43,7 +46,7 @@ export default function LoginPage() {
 
     try {
       const { data } = await api.post<AuthResponse>("/api/auth/login", values);
-      if (!data.token || data.user?.role !== "ADMIN") {
+      if (!data.token || !data.user?.roles?.includes("ADMIN")) {
         Cookies.remove(ADMIN_TOKEN_COOKIE, { path: "/" });
         setErrorMessage("Ce compte ne dispose pas des droits administrateur.");
         return;
@@ -84,16 +87,17 @@ export default function LoginPage() {
 
         <form onSubmit={handleSubmit(onSubmit)} className="mt-7 space-y-5">
           <div>
-            <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-neutral-700">Adresse e-mail</label>
+            <label htmlFor="phone" className="mb-1.5 block text-sm font-medium text-neutral-700">Téléphone</label>
             <input
-              id="email"
-              type="email"
+              id="phone"
+              type="tel"
+              placeholder="+228XXXXXXXX"
               autoComplete="username"
-              {...register("email")}
+              {...register("phone")}
               className="w-full rounded-lg border border-neutral-300 px-3.5 py-2.5 text-sm outline-none focus:border-neutral-950 focus:ring-1 focus:ring-neutral-950"
-              aria-invalid={Boolean(errors.email)}
+              aria-invalid={Boolean(errors.phone)}
             />
-            {errors.email && <p className="mt-1 text-sm text-red-700">{errors.email.message}</p>}
+            {errors.phone && <p className="mt-1 text-sm text-red-700">{errors.phone.message}</p>}
           </div>
           <div>
             <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-neutral-700">Mot de passe</label>

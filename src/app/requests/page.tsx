@@ -25,9 +25,7 @@ const listKeys = ["requests", "data", "results"];
 
 export default function RequestsPage() {
   const [requestType, setRequestType] = useState<"farmer" | "owner">("farmer");
-  const endpoint = requestType === "farmer"
-    ? "/api/requests/my-requests"
-    : "/api/requests/available-for-owner";
+  const endpoint = "/api/admin/requests";
   const { items, loading, errorMessage, setErrorMessage, refresh } =
     useApiList<Request>(endpoint, listKeys);
   const [selectedRequest, setSelectedRequest] = useState<Request | null>(null);

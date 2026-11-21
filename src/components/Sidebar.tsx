@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ClipboardList,
+  CreditCard,
+  Download,
   LayoutDashboard,
   ShieldAlert,
   ShoppingBag,
@@ -17,7 +19,9 @@ const navigation = [
   { href: "/machines", label: "Machines", icon: Wrench },
   { href: "/requests", label: "Demandes et devis", icon: ClipboardList },
   { href: "/orders", label: "Commandes", icon: ShoppingBag },
+  { href: "/payments", label: "Paiements", icon: CreditCard },
   { href: "/disputes", label: "Litiges", icon: ShieldAlert },
+  { href: "/export", label: "Export", icon: Download },
 ];
 
 export default function Sidebar({ mobile = false }: { mobile?: boolean }) {

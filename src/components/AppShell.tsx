@@ -8,8 +8,6 @@ import type { User } from "@/types";
 import Sidebar from "@/components/Sidebar";
 import TopBar from "@/components/TopBar";
 
-type AuthResponse = { user?: User; data?: { user?: User } };
-
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -29,11 +27,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     }
 
     let active = true;
-    api.get<AuthResponse>("/api/auth/me")
+    api.get<Partial<User> & { user?: User; data?: { user?: User } }>("/api/auth/me")
       .then(({ data }) => {
-        const user = data.user ?? data.data?.user;
+        const user = data.user ?? data.data?.user ?? data;
         if (!active) return;
-        if (user?.role !== "ADMIN") {
+        const isAdmin = Boolean(user?.roles?.includes("ADMIN")) || user?.role === "ADMIN";
+        if (!isAdmin) {
           Cookies.remove(ADMIN_TOKEN_COOKIE, { path: "/" });
           router.replace("/login");
           return;
