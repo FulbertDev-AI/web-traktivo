@@ -10,12 +10,13 @@ import api from "@/lib/api";
 import { getApiErrorMessage } from "@/lib/api-data";
 import { formatDate, getEntityId } from "@/lib/format";
 import useApiList from "@/lib/useApiList";
+import Pagination from "@/components/Pagination";
 import type { Dispute } from "@/types";
 
 const listKeys = ["disputes", "data", "results"];
 
 export default function DisputesPage() {
-  const { items, loading, errorMessage, setErrorMessage, refresh } =
+  const { items, total, page, pages, goToPage, loading, errorMessage, setErrorMessage, refresh } =
     useApiList<Dispute>("/api/admin/disputes", listKeys);
   const [successMessage, setSuccessMessage] = useState("");
   const [actionId, setActionId] = useState("");
@@ -72,7 +73,10 @@ export default function DisputesPage() {
       {errorMessage && <AlertBanner message={errorMessage} type="error" />}
       {successMessage && <AlertBanner message={successMessage} type="success" onDismiss={() => setSuccessMessage("")} />}
       {loading ? <p role="status" className="py-8 text-center text-sm text-neutral-500">Chargement des litiges…</p>
-        : <DataTable columns={columns} rows={items} rowKey={(dispute) => getEntityId(dispute)} emptyMessage="Aucun litige à afficher." />}
+        : <>
+          <DataTable columns={columns} rows={items} rowKey={(dispute) => getEntityId(dispute)} emptyMessage="Aucun litige à afficher." />
+          <Pagination page={page} pages={pages} total={total} onPageChange={goToPage} />
+        </>}
     </div>
   );
 }

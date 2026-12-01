@@ -9,12 +9,13 @@ import api from "@/lib/api";
 import { getApiErrorMessage } from "@/lib/api-data";
 import { formatDate, formatFCFA, getEntityId } from "@/lib/format";
 import useApiList from "@/lib/useApiList";
+import Pagination from "@/components/Pagination";
 import type { Order, PaymentMode } from "@/types";
 
 const listKeys = ["orders", "data", "results"];
 
 export default function OrdersPage() {
-  const { items, loading, errorMessage, setErrorMessage, refresh } =
+  const { items, total, page, pages, goToPage, loading, errorMessage, setErrorMessage, refresh } =
     useApiList<Order>("/api/admin/orders", listKeys);
   const [successMessage, setSuccessMessage] = useState("");
   const [actionId, setActionId] = useState("");
@@ -76,7 +77,10 @@ export default function OrdersPage() {
       {errorMessage && <AlertBanner message={errorMessage} type="error" />}
       {successMessage && <AlertBanner message={successMessage} type="success" onDismiss={() => setSuccessMessage("")} />}
       {loading ? <p role="status" className="py-8 text-center text-sm text-neutral-500">Chargement des commandes…</p>
-        : <DataTable columns={columns} rows={items} rowKey={(order) => getEntityId(order)} emptyMessage="Aucune commande à afficher." />}
+        : <>
+          <DataTable columns={columns} rows={items} rowKey={(order) => getEntityId(order)} emptyMessage="Aucune commande à afficher." />
+          <Pagination page={page} pages={pages} total={total} onPageChange={goToPage} />
+        </>}
     </div>
   );
 }

@@ -11,10 +11,11 @@ import api from "@/lib/api";
 import { getApiErrorMessage } from "@/lib/api-data";
 import { formatDate, formatFCFA, getEntityId, getEntityName, getImageUrl } from "@/lib/format";
 import useApiList from "@/lib/useApiList";
+import Pagination from "@/components/Pagination";
 import type { Machine } from "@/types";
 
 export default function MachinesPage() {
-  const { items, loading, errorMessage, setErrorMessage, refresh } =
+  const { items, total, page, pages, goToPage, loading, errorMessage, setErrorMessage, refresh } =
     useApiList<Machine>("/api/admin/machines", ["machines", "data", "results"]);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
@@ -93,7 +94,10 @@ export default function MachinesPage() {
         </select>
       </div>
       {loading ? <p role="status" className="py-8 text-center text-sm text-neutral-500">Chargement des machines…</p>
-        : <DataTable columns={columns} rows={filteredMachines} rowKey={(machine) => getEntityId(machine)} emptyMessage="Aucune machine ne correspond à ces critères." />}
+        : <>
+          <DataTable columns={columns} rows={filteredMachines} rowKey={(machine) => getEntityId(machine)} emptyMessage="Aucune machine ne correspond à ces critères." />
+          <Pagination page={page} pages={pages} total={total} onPageChange={goToPage} />
+        </>}
     </div>
   );
 }

@@ -7,13 +7,14 @@ import DataTable, { type DataTableColumn } from "@/components/DataTable";
 import PageHeader from "@/components/PageHeader";
 import StatusBadge from "@/components/StatusBadge";
 import useApiList from "@/lib/useApiList";
+import Pagination from "@/components/Pagination";
 import api from "@/lib/api";
 import { formatDate, getEntityId, getEntityName } from "@/lib/format";
 import { getApiErrorMessage } from "@/lib/api-data";
 import type { User } from "@/types";
 
 export default function UsersPage() {
-  const { items, loading, errorMessage, setErrorMessage, refresh } =
+  const { items, total, page, pages, goToPage, loading, errorMessage, setErrorMessage, refresh } =
     useApiList<User>("/api/admin/users", ["users", "data", "results"]);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("ALL");
@@ -111,7 +112,10 @@ export default function UsersPage() {
         </select>
       </div>
       {loading ? <p role="status" className="py-8 text-center text-sm text-neutral-500">Chargement des utilisateurs…</p>
-        : <DataTable columns={columns} rows={filteredUsers} rowKey={(user) => getEntityId(user)} emptyMessage="Aucun utilisateur ne correspond à ces critères." />}
+        : <>
+          <DataTable columns={columns} rows={filteredUsers} rowKey={(user) => getEntityId(user)} emptyMessage="Aucun utilisateur ne correspond à ces critères." />
+          <Pagination page={page} pages={pages} total={total} onPageChange={goToPage} />
+        </>}
     </div>
   );
 }

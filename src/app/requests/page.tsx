@@ -13,6 +13,7 @@ import api from "@/lib/api";
 import { getApiErrorMessage } from "@/lib/api-data";
 import { formatDate, getEntityId, getEntityName } from "@/lib/format";
 import useApiList from "@/lib/useApiList";
+import Pagination from "@/components/Pagination";
 import type { Quote, Request } from "@/types";
 
 const quoteSchema = z.object({
@@ -26,7 +27,7 @@ const listKeys = ["requests", "data", "results"];
 export default function RequestsPage() {
   const [requestType, setRequestType] = useState<"farmer" | "owner">("farmer");
   const endpoint = "/api/admin/requests";
-  const { items, loading, errorMessage, setErrorMessage, refresh } =
+  const { items, total, page, pages, goToPage, loading, errorMessage, setErrorMessage, refresh } =
     useApiList<Request>(endpoint, listKeys);
   const [selectedRequest, setSelectedRequest] = useState<Request | null>(null);
   const [successMessage, setSuccessMessage] = useState("");
@@ -135,7 +136,10 @@ export default function RequestsPage() {
         </button>
       </div>
       {loading ? <p role="status" className="py-8 text-center text-sm text-neutral-500">Chargement des demandes…</p>
-        : <DataTable columns={columns} rows={items} rowKey={(request) => getEntityId(request)} emptyMessage="Aucune demande à afficher." />}
+        : <>
+          <DataTable columns={columns} rows={items} rowKey={(request) => getEntityId(request)} emptyMessage="Aucune demande à afficher." />
+          <Pagination page={page} pages={pages} total={total} onPageChange={goToPage} />
+        </>}
       {selectedRequest && (
         <Modal title="Proposer un devis" onClose={() => setSelectedRequest(null)}>
           <p className="mb-5 text-sm text-neutral-600">{selectedRequest.title || selectedRequest.machineType || "Demande de machine"}</p>

@@ -10,10 +10,11 @@ import api from "@/lib/api";
 import { getApiErrorMessage } from "@/lib/api-data";
 import { formatDate, formatFCFA, getEntityId } from "@/lib/format";
 import useApiList from "@/lib/useApiList";
+import Pagination from "@/components/Pagination";
 import type { Payment, PaymentStatus } from "@/types";
 
 export default function PaymentsPage() {
-  const { items, loading, errorMessage, setErrorMessage, refresh } =
+  const { items, total, page, pages, goToPage, loading, errorMessage, setErrorMessage, refresh } =
     useApiList<Payment>("/api/admin/payments", ["payments", "data", "results"]);
   const [successMessage, setSuccessMessage] = useState("");
   const [actionId, setActionId] = useState("");
@@ -72,7 +73,10 @@ export default function PaymentsPage() {
       {errorMessage && <AlertBanner message={errorMessage} type="error" />}
       {successMessage && <AlertBanner message={successMessage} type="success" onDismiss={() => setSuccessMessage("")} />}
       {loading ? <p role="status" className="py-8 text-center text-sm text-neutral-500">Chargement des paiements…</p>
-        : <DataTable columns={columns} rows={items} rowKey={(payment) => getEntityId(payment)} emptyMessage="Aucun paiement déclaré." />}
+        : <>
+          <DataTable columns={columns} rows={items} rowKey={(payment) => getEntityId(payment)} emptyMessage="Aucun paiement déclaré." />
+          <Pagination page={page} pages={pages} total={total} onPageChange={goToPage} />
+        </>}
     </div>
   );
 }
