@@ -45,6 +45,28 @@ export default function OrdersPage() {
     }
   }
 
+  async function completeOrder(order: Order) {
+    const id = getEntityId(order);
+    if (!id) {
+      setErrorMessage("Identifiant de commande manquant.");
+      return;
+    }
+    if (!window.confirm("Confirmer que cette location est terminée ? Les avis seront alors ouverts aux deux parties.")) return;
+
+    setActionId(id);
+    setErrorMessage("");
+    setSuccessMessage("");
+    try {
+      await api.patch(`/api/orders/${encodeURIComponent(id)}/complete`, {});
+      setSuccessMessage("La location a été marquée comme terminée. Les avis sont maintenant ouverts.");
+      await refresh();
+    } catch (error: unknown) {
+      setErrorMessage(getApiErrorMessage(error));
+    } finally {
+      setActionId("");
+    }
+  }
+
   const columns: DataTableColumn<Order>[] = [
     { key: "order", label: "Commande", render: (order) => <span className="font-medium text-neutral-950">#{getEntityId(order).slice(-8) || "—"}</span> },
     { key: "machine", label: "Machine", render: (order) => order.machineName || "—" },
@@ -55,14 +77,25 @@ export default function OrdersPage() {
     { key: "status", label: "Commande", render: (order) => <StatusBadge status={order.status} /> },
     { key: "payment", label: "Paiement", render: (order) => <StatusBadge status={order.paymentStatus} /> },
     { key: "date", label: "Date", render: (order) => formatDate(order.createdAt) },
-    { key: "action", label: "Déclaration", render: (order) => {
+    { key: "action", label: "Actions", render: (order) => {
       const id = getEntityId(order);
+      const status = order.status?.toUpperCase();
       const paymentStatus = order.paymentStatus?.toUpperCase();
       const hasPayment = Boolean(paymentStatus);
-      return hasPayment ? <StatusBadge status={paymentStatus} /> : (
+      const canComplete = ["CONFIRMED", "IN_PROGRESS"].includes(status);
+      return (
         <div className="flex flex-wrap gap-2">
-          <button type="button" disabled={actionId === id} onClick={() => void declarePayment(order, "CASH")} className="rounded-md border border-neutral-200 px-2.5 py-2 text-xs font-medium text-neutral-700 hover:bg-neutral-50">Espèces</button>
-          <button type="button" disabled={actionId === id} onClick={() => void declarePayment(order, "MOBILE_MONEY")} className="rounded-md border border-neutral-200 px-2.5 py-2 text-xs font-medium text-neutral-700 hover:bg-neutral-50">Mobile money</button>
+          {hasPayment ? <StatusBadge status={paymentStatus} /> : (
+            <>
+              <button type="button" disabled={actionId === id} onClick={() => void declarePayment(order, "CASH")} className="rounded-md border border-neutral-200 px-2.5 py-2 text-xs font-medium text-neutral-700 hover:bg-neutral-50">Espèces</button>
+              <button type="button" disabled={actionId === id} onClick={() => void declarePayment(order, "MOBILE_MONEY")} className="rounded-md border border-neutral-200 px-2.5 py-2 text-xs font-medium text-neutral-700 hover:bg-neutral-50">Mobile money</button>
+            </>
+          )}
+          {canComplete && (
+            <button type="button" disabled={actionId === id} onClick={() => void completeOrder(order)} className="rounded-md bg-neutral-950 px-2.5 py-2 text-xs font-medium text-white hover:bg-neutral-800 disabled:opacity-60">
+              Location terminée
+            </button>
+          )}
         </div>
       );
     } },
