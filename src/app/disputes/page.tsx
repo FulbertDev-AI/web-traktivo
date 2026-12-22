@@ -8,7 +8,7 @@ import PageHeader from "@/components/PageHeader";
 import StatusBadge from "@/components/StatusBadge";
 import api from "@/lib/api";
 import { getApiErrorMessage } from "@/lib/api-data";
-import { formatDate, getEntityId } from "@/lib/format";
+import { formatDate, getEntityId, getReferenceLabel } from "@/lib/format";
 import useApiList from "@/lib/useApiList";
 import Pagination from "@/components/Pagination";
 import type { Dispute } from "@/types";
@@ -50,7 +50,10 @@ export default function DisputesPage() {
         <p className="mt-0.5 max-w-sm truncate text-xs text-neutral-500">{dispute.description || "—"}</p>
       </div>
     ) },
-    { key: "order", label: "Commande", render: (dispute) => dispute.orderId ? `#${dispute.orderId.slice(-8)}` : "—" },
+    { key: "order", label: "Commande", render: (dispute) => (
+      dispute.orderReference
+      || getReferenceLabel(dispute.orderId)
+    ) },
     { key: "parties", label: "Parties", render: (dispute) => (
       <div><p>{dispute.farmerName || "Agriculteur —"}</p><p className="mt-0.5 text-xs text-neutral-500">{dispute.ownerName || "Propriétaire —"}</p></div>
     ) },

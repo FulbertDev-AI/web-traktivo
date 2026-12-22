@@ -22,6 +22,24 @@ export function getEntityId(entity: { _id: string; id?: string }): string {
   return entity._id || entity.id || "";
 }
 
+export interface EntityReference {
+  _id?: string;
+  id?: string;
+  reference?: string;
+}
+
+export function getReferenceLabel(
+  value: string | EntityReference | null | undefined,
+): string {
+  if (!value) return "—";
+  if (typeof value === "string") {
+    return value ? `#${value.slice(-8)}` : "—";
+  }
+  if (value.reference) return value.reference;
+  const id = value._id || value.id;
+  return id ? `#${id.slice(-8)}` : "—";
+}
+
 export function getEntityName(person: {
   fullName?: string;
   firstName?: string;

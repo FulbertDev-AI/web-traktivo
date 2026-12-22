@@ -33,6 +33,15 @@ export interface Machine {
   ownerName?: string;
   location?: string;
   dailyRate?: number;
+  currency?: string;
+  inclusions?: {
+    driver?: boolean;
+    fuel?: boolean;
+  };
+  additionalFees?: {
+    transport?: number;
+    operator?: number;
+  };
   photos?: string[];
   createdAt?: string;
 }
@@ -43,8 +52,11 @@ export interface Request {
   title?: string;
   description?: string;
   machineType?: string;
+  workType?: string;
   location?: string;
   status?: string;
+  startDate?: string;
+  endDate?: string;
   farmer?: Pick<User, "_id" | "firstName" | "lastName" | "name">;
   farmerName?: string;
   quotes?: Quote[];
@@ -58,6 +70,7 @@ export interface Quote {
   machineName?: string;
   ownerName?: string;
   amount?: number;
+  totalAmount?: number;
   dailyRate?: number;
   status: string;
   createdAt?: string;
@@ -74,6 +87,10 @@ export interface Order {
   farmerName?: string;
   ownerName?: string;
   machineName?: string;
+  startDate?: string;
+  endDate?: string;
+  completedAt?: string;
+  completionNotes?: string;
   createdAt?: string;
 }
 
@@ -97,7 +114,8 @@ export interface Dispute {
   subject?: string;
   description?: string;
   status: string;
-  orderId?: string;
+  orderId?: string | { _id?: string; id?: string; reference?: string };
+  orderReference?: string;
   farmerName?: string;
   ownerName?: string;
   createdAt?: string;
