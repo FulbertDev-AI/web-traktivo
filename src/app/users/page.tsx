@@ -10,6 +10,7 @@ import useApiList from "@/lib/useApiList";
 import Pagination from "@/components/Pagination";
 import api from "@/lib/api";
 import { formatDate, getEntityId, getEntityName } from "@/lib/format";
+import { formatLabel } from "@/lib/labels";
 import { getApiErrorMessage } from "@/lib/api-data";
 import type { User } from "@/types";
 
@@ -71,7 +72,10 @@ export default function UsersPage() {
       </div>
     ) },
     { key: "phone", label: "Téléphone", render: (user) => user.phone || "—" },
-    { key: "role", label: "Rôle", render: (user) => (user.roles?.length ? user.roles.join(", ") : user.role ?? "—") },
+    { key: "role", label: "Rôle", render: (user) => {
+      const roles = user.roles?.length ? user.roles : (user.role ? [user.role] : []);
+      return roles.length ? roles.map((role) => formatLabel(role)).join(", ") : "—";
+    } },
     { key: "status", label: "Statut", render: (user) => <StatusBadge status={user.status} /> },
     { key: "verified", label: "Vérification", render: (user) => (
       <StatusBadge status={user.isVerified ? "VERIFIED" : "PENDING"} />
@@ -79,15 +83,16 @@ export default function UsersPage() {
     { key: "created", label: "Inscription", render: (user) => formatDate(user.createdAt) },
     { key: "actions", label: "Actions", render: (user) => {
       const id = getEntityId(user);
+      const suspended = user.status === "SUSPENDED";
       return (
         <div className="flex items-center gap-2">
           {!user.isVerified && (
-            <button type="button" disabled={actionId === id} onClick={() => void updateUser(user, "verify")} aria-label="Vérifier" title="Vérifier" className="rounded-md border border-neutral-200 p-2 text-neutral-700 hover:bg-neutral-50">
-              <ShieldCheck size={16} />
+            <button type="button" disabled={actionId === id} onClick={() => void updateUser(user, "verify")} aria-label="Vérifier" title="Vérifier" className="rounded-md border border-neutral-200 px-2.5 py-2 text-xs font-medium text-neutral-700 hover:bg-neutral-50">
+              <ShieldCheck size={14} /> Vérifier
             </button>
           )}
-          <button type="button" disabled={actionId === id} onClick={() => void updateUser(user, "status")} aria-label={user.status === "SUSPENDED" ? "Réactiver" : "Suspendre"} title={user.status === "SUSPENDED" ? "Réactiver" : "Suspendre"} className="rounded-md border border-neutral-200 p-2 text-neutral-700 hover:bg-neutral-50">
-            {user.status === "SUSPENDED" ? <Check size={16} /> : <UserRoundX size={16} />}
+          <button type="button" disabled={actionId === id} onClick={() => void updateUser(user, "status")} aria-label={suspended ? "Réactiver" : "Suspendre"} title={suspended ? "Réactiver" : "Suspendre"} className="rounded-md border border-neutral-200 px-2.5 py-2 text-xs font-medium text-neutral-700 hover:bg-neutral-50">
+            {suspended ? <Check size={14} /> : <UserRoundX size={14} />}{suspended ? " Réactiver" : " Suspendre"}
           </button>
         </div>
       );

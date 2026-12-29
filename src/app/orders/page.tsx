@@ -68,7 +68,7 @@ export default function OrdersPage() {
   }
 
   const columns: DataTableColumn<Order>[] = [
-    { key: "order", label: "Commande", render: (order) => <span className="font-medium text-neutral-950">#{getEntityId(order).slice(-8) || "—"}</span> },
+    { key: "order", label: "Commande", render: (order) => <span className="font-medium text-neutral-950">{order.reference || `#${getEntityId(order).slice(-8)}` || "—"}</span> },
     { key: "machine", label: "Machine", render: (order) => order.machineName || "—" },
     { key: "parties", label: "Parties", render: (order) => (
       <div><p>{order.farmerName || "Agriculteur —"}</p><p className="mt-0.5 text-xs text-neutral-500">{order.ownerName || "Propriétaire —"}</p></div>

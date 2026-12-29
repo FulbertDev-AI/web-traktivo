@@ -79,6 +79,7 @@ export interface Quote {
 export interface Order {
   _id: string;
   id?: string;
+  reference?: string;
   status: string;
   paymentStatus?: string;
   paymentMode?: PaymentMode;

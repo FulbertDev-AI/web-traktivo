@@ -11,7 +11,6 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",
-    "@next/swc-win32-x64-msvc": "^14.2.11",
     "axios": "1.7.9",
     "date-fns": "4.1.0",
     "js-cookie": "3.0.5",
