@@ -5,3 +5,8 @@ build/
 coverage/
 *.tsbuildinfo
 next-env.d.ts
+
+# fichiers de debug et secrets accidentellement trackés précédemment
+devlog.txt
+qa-dash.png
+qa-login.mjs

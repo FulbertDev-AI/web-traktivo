@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import AlertBanner from "@/components/AlertBanner";
 import DataTable, { type DataTableColumn } from "@/components/DataTable";
 import PageHeader from "@/components/PageHeader";
@@ -17,9 +16,8 @@ const listKeys = ["requests", "data", "results"];
 export default function RequestsPage() {
   const { items, total, page, pages, goToPage, loading, errorMessage, setErrorMessage, refresh } =
     useApiList<Request>("/api/admin/requests", listKeys);
-  const [actionId, setActionId] = useState("");
 
-  async function respondToQuote(quote: { _id?: string; id?: string; status: string }, action: "accept" | "reject") {
+  async function respondToQuote(quote: { _id: string; id?: string; status: string }, action: "accept" | "reject") {
     const quoteId = getEntityId(quote);
     if (!quoteId) {
       setErrorMessage("Identifiant de devis manquant.");
